@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'dart:ui';
+
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../../core/app_export.dart';
 
@@ -8,104 +9,64 @@ class CitizenHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: AppTheme.darkTheme.colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: AppTheme.darkTheme.dividerColor,
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          // Nationwide Logo/Title
-          Expanded(
-            child: Row(
-              children: [
-                Container(
-                  width: 8.w,
-                  height: 8.w,
-                  decoration: BoxDecoration(
-                    color: AppTheme.darkTheme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'N',
-                      style: AppTheme.darkTheme.textTheme.titleMedium?.copyWith(
-                        color: AppTheme.darkTheme.colorScheme.onPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 3.w),
-                Text(
-                  'Nationwide',
-                  style: AppTheme.darkTheme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Action buttons
-          Row(
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+          color: Colors.black.withOpacity(0.3),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(
-                onPressed: () {
-                  // Handle search
-                },
-                icon: CustomIconWidget(
-                  iconName: 'search',
-                  size: 24,
-                  color: AppTheme.darkTheme.colorScheme.onSurface,
-                ),
-              ),
-              IconButton(
-                onPressed: () {
-                  // Handle notifications
-                },
-                icon: Stack(
-                  children: [
-                    CustomIconWidget(
-                      iconName: 'notifications',
-                      size: 24,
-                      color: AppTheme.darkTheme.colorScheme.onSurface,
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: AppTheme.darkTheme.colorScheme.primary,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () {
-                  // Handle profile menu
-                },
-                icon: CircleAvatar(
-                  radius: 12,
-                  backgroundImage: NetworkImage(
-                    'https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?auto=compress&cs=tinysrgb&w=150',
+              // Logo and Title
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/icons/icon.png',
+                    height: 12.w, // Further increased icon size
+                    width: 12.w,
                   ),
-                ),
+                  SizedBox(width: 3.w),
+                  Text(
+                    'Crime News',
+                    style: AppTheme.darkTheme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+
+              // Action Icons
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      // Handle menu action
+                    },
+                    icon: Icon(
+                      Icons.menu,
+                      color: AppTheme.darkTheme.colorScheme.onSurface,
+                      size: 28,
+                    ),
+                  ),
+                  SizedBox(width: 2.w),
+                  GestureDetector(
+                    onTap: () {
+                      // Handle profile action
+                    },
+                    child: CircleAvatar(
+                      radius: 5.w, // Set a suitable radius
+                      backgroundImage: const NetworkImage(
+                        'https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?auto=compress&cs=tinysrgb&w=150',
+                      ),
+                      backgroundColor: Colors.grey[200], // Fallback color
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

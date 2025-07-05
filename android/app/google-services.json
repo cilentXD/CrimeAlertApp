@@ -12,7 +12,20 @@
           "package_name": "com.desh_crime_alert.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "511042455366-k7md2gs1tv45u6bm7le6gqijds0kclda.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.desh_crime_alert.app",
+            "certificate_hash": "0477fd446164bbbe8eef5660c071a16025402b19"
+          }
+        },
+        {
+          "client_id": "511042455366-55svgt9gq2t47mioooc7k9vpa9h98vla.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCjL6MAtSwNjg0rjpyt7-fTD4tOEUg5uJE"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "511042455366-55svgt9gq2t47mioooc7k9vpa9h98vla.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "511042455366-07a2e8smilp14o2492quoqa1tkuur819.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.deshCrimeAlert.app"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../core/app_export.dart';
 import './widgets/area_stats_widget.dart';
@@ -18,7 +17,7 @@ class CitizenMapScreen extends StatefulWidget {
 
 class _CitizenMapScreenState extends State<CitizenMapScreen>
     with AutomaticKeepAliveClientMixin<CitizenMapScreen> {
-    final Set<String> _activeFilters = {'fire', 'carjacking', 'missing person'};
+  final Set<String> _activeFilters = {'fire', 'carjacking', 'missing person'};
   Map<String, dynamic>? _selectedIncident;
   bool _showAreaStats = true;
 
@@ -35,7 +34,8 @@ class _CitizenMapScreenState extends State<CitizenMapScreen>
       'status': 'active',
       'severity': 'urgent',
       'isLive': true,
-      'videoUrl': 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+      'videoUrl':
+          'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
     },
     {
       'id': '2',
@@ -71,62 +71,59 @@ class _CitizenMapScreenState extends State<CitizenMapScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context); // Ensure the state is kept alive
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundDark,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            MapWidget(
-              incidents: _getFilteredIncidents(),
-              onMapTap: _onMapTap,
-            ),
-            Positioned(
-              top: 16,
-              left: 16,
-              right: 16,
-              child: MapHeaderWidget(
-                onSearchTap: () {
-                  showSearch(
-                    context: context,
-                    delegate: IncidentSearchDelegate(incidents: _incidents),
-                  );
-                },
-                onProfileTap: () {
-                  // TODO: Implement profile navigation logic
-                  print('Profile icon tapped');
-                },
-              ),
-            ),
-            Positioned(
-              top: 80,
-              left: 16,
-              right: 16,
-              child: FilterButtonsWidget(
-                activeFilters: _activeFilters,
-                onFilterToggle: _toggleFilter,
-              ),
-            ),
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              bottom: _showAreaStats ? 0 : -30.h,
-              left: 0,
-              right: 0,
-              child: AreaStatsWidget(
-                totalIncidents: _incidents.length,
-                activeIncidents: _incidents.where((i) => i['status'] == 'active').length,
-                safetyScore: 7.2, // Mock data
-                onDismiss: () => setState(() => _showAreaStats = false),
-              ),
-            ),
-          ],
+    return Stack(
+      children: [
+        MapWidget(
+          incidents: _getFilteredIncidents(),
+          onMapTap: _onMapTap,
         ),
-      ),
+        Positioned(
+          top: 16,
+          left: 16,
+          right: 16,
+          child: MapHeaderWidget(
+            onSearchTap: () {
+              showSearch(
+                context: context,
+                delegate: IncidentSearchDelegate(incidents: _incidents),
+              );
+            },
+            onProfileTap: () {
+              // TODO: Implement profile navigation logic
+              print('Profile icon tapped');
+            },
+          ),
+        ),
+        Positioned(
+          top: 80,
+          left: 16,
+          right: 16,
+          child: FilterButtonsWidget(
+            activeFilters: _activeFilters,
+            onFilterToggle: _toggleFilter,
+          ),
+        ),
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 300),
+          bottom: _showAreaStats ? 0 : -30.h,
+          left: 0,
+          right: 0,
+          child: AreaStatsWidget(
+            totalIncidents: _incidents.length,
+            activeIncidents:
+                _incidents.where((i) => i['status'] == 'active').length,
+            safetyScore: 7.2, // Mock data
+            onDismiss: () => setState(() => _showAreaStats = false),
+          ),
+        ),
+      ],
     );
   }
 
   List<Map<String, dynamic>> _getFilteredIncidents() {
     return _incidents
-        .where((incident) => _activeFilters.contains(incident['category'] as String))
+        .where((incident) =>
+            _activeFilters.contains(incident['category'] as String))
         .toList();
   }
 
@@ -203,8 +200,12 @@ class IncidentSearchDelegate extends SearchDelegate<String> {
   Widget buildResults(BuildContext context) {
     final results = incidents
         .where((incident) =>
-            (incident['title'] as String).toLowerCase().contains(query.toLowerCase()) ||
-            (incident['description'] as String).toLowerCase().contains(query.toLowerCase()))
+            (incident['title'] as String)
+                .toLowerCase()
+                .contains(query.toLowerCase()) ||
+            (incident['description'] as String)
+                .toLowerCase()
+                .contains(query.toLowerCase()))
         .toList();
 
     return Container(
@@ -230,8 +231,9 @@ class IncidentSearchDelegate extends SearchDelegate<String> {
   @override
   Widget buildSuggestions(BuildContext context) {
     final suggestions = incidents
-        .where((incident) =>
-            (incident['title'] as String).toLowerCase().startsWith(query.toLowerCase()))
+        .where((incident) => (incident['title'] as String)
+            .toLowerCase()
+            .startsWith(query.toLowerCase()))
         .toList();
 
     return Container(

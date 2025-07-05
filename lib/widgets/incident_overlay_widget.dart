@@ -38,7 +38,7 @@ class IncidentOverlayWidget extends StatelessWidget {
               onPressed: onClose,
             ),
           ),
-          
+
           // Incident details
           Expanded(
             child: SingleChildScrollView(
@@ -53,7 +53,7 @@ class IncidentOverlayWidget extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 16),
-                  
+
                   // আপনি ইনসিডেন্টের ডাটা এখানে প্রদর্শন করতে পারেন
                   Text('Location: ${incident.location}'),
                   const SizedBox(height: 8),

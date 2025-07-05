@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../../core/app_export.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../theme/app_theme.dart';
 
 class StoryWidget extends StatelessWidget {
   final Map<String, dynamic> story;
@@ -21,10 +19,11 @@ class StoryWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 16.w,
-            height: 16.w,
+            width: 15.w, // Reduced size
+            height: 15.w, // Reduced size
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
@@ -49,24 +48,24 @@ class StoryWidget extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: 1.h),
-          Flexible(
-            child: SizedBox(
-              width: 16.w,
-              child: Text(
-                story['user'],
-                style: AppTheme.darkTheme.textTheme.labelSmall?.copyWith(
-                  fontSize: 10,
+          SizedBox(height: 0.5.h), // Reduced space
+          if (!story['isLive'])
+            Flexible(
+              child: SizedBox(
+                width: 15.w,
+                child: Text(
+                  story['user'],
+                  style: AppTheme.darkTheme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
           if (story['isLive'])
             Container(
-              margin: EdgeInsets.only(top: 0.5.h),
               padding: EdgeInsets.symmetric(horizontal: 1.w, vertical: 0.2.h),
               decoration: BoxDecoration(
                 color: AppTheme.darkTheme.colorScheme.primary,

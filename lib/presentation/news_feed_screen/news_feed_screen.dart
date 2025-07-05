@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/app_export.dart';
 import './widgets/featured_story_widget.dart';
 import './widgets/news_card_widget.dart';
+
 import './widgets/news_filter_widget.dart';
 import './widgets/search_overlay_widget.dart';
 
@@ -216,9 +217,11 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
 
   void _toggleBookmark(String articleId) {
     setState(() {
-      _bookmarkedArticles.contains(articleId)
-          ? _bookmarkedArticles.remove(articleId)
-          : _bookmarkedArticles.add(articleId);
+      if (_bookmarkedArticles.contains(articleId)) {
+        _bookmarkedArticles.remove(articleId);
+      } else {
+        _bookmarkedArticles.add(articleId);
+      }
     });
   }
 
@@ -232,40 +235,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
     );
   }
 
-  void _reportContent(Map<String, dynamic> article) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.darkTheme.dialogBackgroundColor,
-        title: Text(
-          'Report Content',
-          style: AppTheme.darkTheme.textTheme.titleLarge,
-        ),
-        content: Text(
-          'Are you sure you want to report this article as inappropriate?',
-          style: AppTheme.darkTheme.textTheme.bodyMedium,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Content reported successfully'),
-                  backgroundColor: AppTheme.darkTheme.colorScheme.secondary,
-                ),
-              );
-            },
-            child: Text('Report'),
-          ),
-        ],
-      ),
-    );
-  }
+
 
   void _openArticleDetail(Map<String, dynamic> article) {
     // Navigate to article detail (placeholder)
@@ -375,9 +345,22 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          'CRIIME News',
-                          style: AppTheme.darkTheme.textTheme.headlineSmall,
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                              'assets/images/img_app_logo.svg',
+                              width: 32,
+                              height: 32,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'News Feed',
+                              style: AppTheme.darkTheme.textTheme.headlineSmall
+                                  ?.copyWith(
+                                color: AppTheme.darkTheme.colorScheme.onSurface,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Row(
@@ -439,53 +422,48 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                             controller: _scrollController,
                             slivers: [
                               // Featured stories section
-                              _selectedFilter == 'All' ||
-                                      _selectedFilter == 'Breaking News'
-                                  ? SliverToBoxAdapter(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Padding(
-                                            padding: EdgeInsets.all(4.w),
-                                            child: Text(
-                                              'Featured Stories',
-                                              style: AppTheme.darkTheme
-                                                  .textTheme.titleLarge,
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            height: 25.h,
-                                            child: ListView.builder(
-                                              scrollDirection: Axis.horizontal,
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 4.w),
-                                              itemCount:
-                                                  _featuredStories.length,
-                                              itemBuilder: (context, index) {
-                                                final story =
-                                                    _featuredStories[index];
-                                                return Padding(
-                                                  padding: EdgeInsets.only(
-                                                      right: 3.w),
-                                                  child: FeaturedStoryWidget(
-                                                    story: story,
-                                                    onTap: () =>
-                                                        _openArticleDetail(
-                                                            story),
-                                                    onShare: () =>
-                                                        _shareArticle(story),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-                                          SizedBox(height: 2.h),
-                                        ],
+                              if (_selectedFilter == 'All' ||
+                                  _selectedFilter == 'Breaking News')
+                                SliverToBoxAdapter(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Padding(
+                                        padding: EdgeInsets.all(4.w),
+                                        child: Text(
+                                          'Featured Stories',
+                                          style: AppTheme
+                                              .darkTheme.textTheme.titleLarge,
+                                        ),
                                       ),
-                                    )
-                                  : SliverToBoxAdapter(
-                                      child: SizedBox.shrink()),
+                                      SizedBox(
+                                        height: 25.h,
+                                        child: ListView.builder(
+                                          scrollDirection: Axis.horizontal,
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 4.w),
+                                          itemCount: _featuredStories.length,
+                                          itemBuilder: (context, index) {
+                                            final story =
+                                                _featuredStories[index];
+                                            return Padding(
+                                              padding: EdgeInsets.only(
+                                                  right: 3.w),
+                                              child: FeaturedStoryWidget(
+                                                story: story,
+                                                onTap: () =>
+                                                    _openArticleDetail(story),
+                                                onShare: () =>
+                                                    _shareArticle(story),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                      SizedBox(height: 2.h),
+                                    ],
+                                  ),
+                                ),
 
                               // News articles section
                               SliverToBoxAdapter(
@@ -503,21 +481,6 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                               SliverList(
                                 delegate: SliverChildBuilderDelegate(
                                   (context, index) {
-                                    if (index >= filteredArticles.length) {
-                                      return _isLoading
-                                          ? Container(
-                                              padding: EdgeInsets.all(4.w),
-                                              child: Center(
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  color: AppTheme.darkTheme
-                                                      .colorScheme.primary,
-                                                ),
-                                              ),
-                                            )
-                                          : SizedBox.shrink();
-                                    }
-
                                     final article = filteredArticles[index];
                                     return Padding(
                                       padding: EdgeInsets.symmetric(
@@ -533,14 +496,26 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                                         onBookmark: () =>
                                             _toggleBookmark(article['id']),
                                         onShare: () => _shareArticle(article),
-                                        onReport: () => _reportContent(article),
                                       ),
                                     );
                                   },
-                                  childCount: filteredArticles.length +
-                                      (_isLoading ? 1 : 0),
+                                  childCount: filteredArticles.length,
                                 ),
                               ),
+
+                              // Loading indicator
+                              if (_isLoading)
+                                SliverToBoxAdapter(
+                                  child: Container(
+                                    padding: EdgeInsets.all(4.w),
+                                    child: Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppTheme
+                                            .darkTheme.colorScheme.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
 
                               // Bottom padding
                               SliverToBoxAdapter(
@@ -563,6 +538,8 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
             AppTheme.darkTheme.bottomNavigationBarTheme.selectedItemColor,
         unselectedItemColor:
             AppTheme.darkTheme.bottomNavigationBarTheme.unselectedItemColor,
+        selectedFontSize: 12,
+        unselectedFontSize: 10,
         currentIndex: 1, // News tab is active
         onTap: (index) {
           switch (index) {
@@ -585,77 +562,31 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
           }
         },
         items: [
-          BottomNavigationBarItem(
-            icon: CustomIconWidget(
-              iconName: 'map',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.unselectedItemColor!,
-            ),
-            activeIcon: CustomIconWidget(
-              iconName: 'map',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.selectedItemColor!,
-            ),
-            label: 'Map',
-          ),
-          BottomNavigationBarItem(
-            icon: CustomIconWidget(
-              iconName: 'article',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.selectedItemColor!,
-            ),
-            label: 'News',
-          ),
-          BottomNavigationBarItem(
-            icon: CustomIconWidget(
-              iconName: 'live_tv',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.unselectedItemColor!,
-            ),
-            activeIcon: CustomIconWidget(
-              iconName: 'live_tv',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.selectedItemColor!,
-            ),
-            label: 'Go Live',
-          ),
-          BottomNavigationBarItem(
-            icon: CustomIconWidget(
-              iconName: 'emergency',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.unselectedItemColor!,
-            ),
-            activeIcon: CustomIconWidget(
-              iconName: 'emergency',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.selectedItemColor!,
-            ),
-            label: 'Ultra 911',
-          ),
-          BottomNavigationBarItem(
-            icon: CustomIconWidget(
-              iconName: 'notifications',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.unselectedItemColor!,
-            ),
-            activeIcon: CustomIconWidget(
-              iconName: 'notifications',
-              size: 24,
-              color: AppTheme
-                  .darkTheme.bottomNavigationBarTheme.selectedItemColor!,
-            ),
-            label: 'Alerts',
-          ),
+          _buildNavigationBarItem('map', 'Map', 0, 1),
+          _buildNavigationBarItem('language', 'News', 1, 1),
+          _buildNavigationBarItem('live_tv', 'Go Live', 2, 1),
+          _buildNavigationBarItem('emergency', 'Ultra 911', 3, 1),
+          _buildNavigationBarItem('notifications', 'Alerts', 4, 1),
         ],
       ),
+    );
+  }
+
+  BottomNavigationBarItem _buildNavigationBarItem(
+      String iconName, String label, int index, int currentIndex) {
+    return BottomNavigationBarItem(
+      icon: Padding(
+        padding: const EdgeInsets.only(bottom: 4.0),
+        child: CustomIconWidget(
+          iconName: iconName,
+          size: 24,
+          color: currentIndex == index
+              ? AppTheme.darkTheme.bottomNavigationBarTheme.selectedItemColor!
+              : AppTheme
+                  .darkTheme.bottomNavigationBarTheme.unselectedItemColor!,
+        ),
+      ),
+      label: label,
     );
   }
 }

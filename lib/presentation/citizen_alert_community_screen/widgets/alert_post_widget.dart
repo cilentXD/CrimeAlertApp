@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../../core/app_export.dart';
 
@@ -25,10 +24,10 @@ class AlertPostWidget extends StatelessWidget {
     final interactions = alert['interactions'];
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+      margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: AppTheme.darkTheme.colorScheme.surface,
+        color: Colors.black.withOpacity(0.75),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: _getPriorityColor(alert['priority']).withValues(alpha: 0.3),

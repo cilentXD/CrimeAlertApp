@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'dart:ui';
+
 import '../citizen_news_screen/citizen_news_screen.dart';
 import '../citizen_map_screen/citizen_map_screen.dart';
 import '../citizen_alert_community_screen/citizen_alert_community_screen.dart';
@@ -27,9 +28,9 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
 
   final List<Map<String, dynamic>> _navigationItems = [
     {
-      'icon': 'article',
+      'icon': 'language',
       'label': 'News',
-      'activeIcon': 'article',
+      'activeIcon': 'language',
     },
     {
       'icon': 'map',
@@ -73,68 +74,100 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: _onPageChanged,
-        children: _screens,
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.backgroundDark,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.white.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
+      backgroundColor: const Color(0xFF1C1C1E), // Set a global dark background
+      extendBody: true, // Ensures the body extends behind the navigation bar
+      body: SafeArea(
+        bottom: false, // Allow content to extend behind the navigation bar
+        child: PageView(
+          controller: _pageController,
+          onPageChanged: _onPageChanged,
+          children: _screens,
         ),
-        child: SafeArea(
+      ),
+      bottomNavigationBar: ClipRRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
           child: Container(
-            height: 80,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _navigationItems.asMap().entries.map((entry) {
-                final index = entry.key;
-                final item = entry.value;
-                final isActive = _currentIndex == index;
+            decoration: BoxDecoration(
+              color: Colors.black
+                  .withOpacity(0.5), // Reduced opacity for better transparency
+              border: Border(
+                top: BorderSide(
+                  color: Colors.white.withOpacity(0.1),
+                  width: 1,
+                ),
+              ),
+            ),
+            child: SafeArea(
+              child: Container(
+                height: 80,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: _navigationItems.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final item = entry.value;
+                    final isActive = _currentIndex == index;
 
-                return GestureDetector(
-                  onTap: () => _onNavigationTap(index),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? AppTheme.primary.withOpacity(0.1)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CustomIconWidget(
-                          iconName: item[isActive ? 'activeIcon' : 'icon'],
-                          size: 24,
-                          color: isActive ? AppTheme.primary : AppTheme.textSecondaryColor,
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          item['label'],
-                          style: TextStyle(
-                            color: isActive ? AppTheme.primary : AppTheme.textSecondaryColor,
-                            fontSize: 12,
-                            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                    return GestureDetector(
+                      onTap: () => _onNavigationTap(index),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: isActive
+                                ? BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        AppTheme.primary,
+                                        Colors.blue.shade700,
+                                      ],
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                    ),
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:
+                                            AppTheme.primary.withOpacity(0.3),
+                                        spreadRadius: 1,
+                                        blurRadius: 5,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  )
+                                : const BoxDecoration(
+                                    color: Colors.transparent,
+                                    shape: BoxShape.circle,
+                                  ),
+                            child: CustomIconWidget(
+                              iconName: item[isActive ? 'activeIcon' : 'icon'],
+                              size: 26,
+                              color: isActive
+                                  ? Colors.white
+                                  : AppTheme.textSecondaryColor,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
+                          // Conditionally build the Text widget to create the 'move up' effect
+                          if (isActive)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 5.0),
+                              child: Text(
+                                item['label'],
+                                style: const TextStyle(
+                                  color: AppTheme.primary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
             ),
           ),
         ),

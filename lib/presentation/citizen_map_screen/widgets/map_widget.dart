@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 class MapWidget extends StatefulWidget {
   final List<Map<String, dynamic>> incidents;
@@ -66,7 +66,8 @@ class _MapWidgetState extends State<MapWidget> {
       _mapController!.animateCamera(
         CameraUpdate.newCameraPosition(
           CameraPosition(
-            target: LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
+            target:
+                LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
             zoom: 16.0,
           ),
         ),
@@ -91,7 +92,8 @@ class _MapWidgetState extends State<MapWidget> {
     if (!serviceEnabled) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Location services are disabled. Please enable them.')));
+            content:
+                Text('Location services are disabled. Please enable them.')));
       }
       return false;
     }
@@ -101,8 +103,8 @@ class _MapWidgetState extends State<MapWidget> {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Location permissions are denied.')));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Location permissions are denied.')));
         }
         return false;
       }
@@ -186,7 +188,8 @@ class _MapWidgetState extends State<MapWidget> {
       );
     } catch (e) {
       if (kDebugMode) {
-        print('Error loading marker icon for type "$type" from path "$iconPath": $e');
+        print(
+            'Error loading marker icon for type "$type" from path "$iconPath": $e');
       }
       return BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
     }
@@ -206,6 +209,18 @@ class _MapWidgetState extends State<MapWidget> {
 
   Future<Set<Marker>> _buildMarkers() async {
     final Set<Marker> newMarkers = {};
+
+    // --- ডিবাগিং কোড শুরু ---
+    // মার্কার রেন্ডারিং পরীক্ষা করার জন্য একটি হার্ডকোডেড মার্কার যোগ করা হলো
+    newMarkers.add(
+      const Marker(
+        markerId: MarkerId('test_marker'),
+        position: LatLng(23.8103, 90.4125), // Dhaka's coordinates
+        icon: BitmapDescriptor.defaultMarker,
+        infoWindow: InfoWindow(title: 'Test Marker'),
+      ),
+    );
+    // --- ডিবাগিং কোড শেষ ---
 
     for (var incident in widget.incidents) {
       final lat = incident['latitude'] as double?;
@@ -235,8 +250,10 @@ class _MapWidgetState extends State<MapWidget> {
       newMarkers.add(
         Marker(
           markerId: const MarkerId('currentLocation'),
-          position: LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
+          position:
+              LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
+          icon:
+              BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
           infoWindow: const InfoWindow(title: 'Your Location'),
         ),
       );
@@ -257,7 +274,8 @@ class _MapWidgetState extends State<MapWidget> {
     PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
       googleApiKey: AppConstants.googleApiKey,
       request: PolylineRequest(
-        origin: PointLatLng(_currentPosition!.latitude, _currentPosition!.longitude),
+        origin: PointLatLng(
+            _currentPosition!.latitude, _currentPosition!.longitude),
         destination: PointLatLng(destination.latitude, destination.longitude),
         mode: TravelMode.driving,
       ),
@@ -361,7 +379,8 @@ class _MapWidgetState extends State<MapWidget> {
               const SizedBox(height: 12),
               _buildMapButton(Icons.home_outlined, Colors.blue, () {}),
               const SizedBox(height: 12),
-              _buildMapButton(Icons.person_add_alt_1_outlined, Colors.green, () {}),
+              _buildMapButton(
+                  Icons.person_add_alt_1_outlined, Colors.green, () {}),
             ],
           ),
         ),

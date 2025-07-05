@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../core/app_export.dart';
-import '../../theme/app_theme.dart';
 import './widgets/alert_post_widget.dart';
 import './widgets/community_header_widget.dart';
-import './widgets/create_alert_widget.dart';
+import '../incident_reporting_screen/incident_reporting_screen.dart';
 
 class CitizenAlertCommunityScreen extends StatefulWidget {
   const CitizenAlertCommunityScreen({super.key});
@@ -18,7 +16,6 @@ class CitizenAlertCommunityScreen extends StatefulWidget {
 class _CitizenAlertCommunityScreenState
     extends State<CitizenAlertCommunityScreen> {
   final ScrollController _scrollController = ScrollController();
-  bool _showCreateAlert = false;
 
   final List<Map<String, dynamic>> _alerts = [
     {
@@ -90,12 +87,6 @@ class _CitizenAlertCommunityScreenState
     super.dispose();
   }
 
-  void _toggleCreateAlert() {
-    setState(() {
-      _showCreateAlert = !_showCreateAlert;
-    });
-  }
-
   void _onAlertInteraction(String alertId, String action) {
     // Handle alert interactions
     ScaffoldMessenger.of(context).showSnackBar(
@@ -113,65 +104,47 @@ class _CitizenAlertCommunityScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.darkTheme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                // Header
-                CommunityHeaderWidget(
-                  onCreateAlert: _toggleCreateAlert,
-                ),
-
-                // Alerts List
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _refreshAlerts,
-                    color: AppTheme.darkTheme.colorScheme.primary,
-                    backgroundColor: AppTheme.darkTheme.colorScheme.surface,
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      padding: EdgeInsets.symmetric(vertical: 1.h),
-                      itemCount: _alerts.length,
-                      itemBuilder: (context, index) {
-                        final alert = _alerts[index];
-                        return AlertPostWidget(
-                          alert: alert,
-                          onConfirm: () =>
-                              _onAlertInteraction(alert['id'], 'Confirmed'),
-                          onComment: () =>
-                              _onAlertInteraction(alert['id'], 'Commented on'),
-                          onShare: () =>
-                              _onAlertInteraction(alert['id'], 'Shared'),
-                          onProfile: () => _onAlertInteraction(
-                              alert['id'], 'Viewed profile for'),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            // Create Alert Overlay
-            if (_showCreateAlert)
-              CreateAlertWidget(
-                onClose: _toggleCreateAlert,
-                onSubmit: (alertData) {
-                  _toggleCreateAlert();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Alert submitted for review'),
-                      backgroundColor: AppTheme.darkTheme.colorScheme.primary,
-                    ),
-                  );
-                },
+    return Column(
+      children: [
+        // Header
+        CommunityHeaderWidget(
+          onCreateAlert: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const IncidentReportingScreen(),
               ),
-          ],
+            );
+          },
         ),
-      ),
+
+        // Alerts List
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _refreshAlerts,
+            color: AppTheme.darkTheme.colorScheme.primary,
+            child: ListView.builder(
+              controller: _scrollController,
+              padding: EdgeInsets.symmetric(vertical: 1.h),
+              itemCount: _alerts.length,
+              itemBuilder: (context, index) {
+                final alert = _alerts[index];
+                return AlertPostWidget(
+                  alert: alert,
+                  onConfirm: () =>
+                      _onAlertInteraction(alert['id'], 'Confirmed'),
+                  onComment: () =>
+                      _onAlertInteraction(alert['id'], 'Commented on'),
+                  onShare: () =>
+                      _onAlertInteraction(alert['id'], 'Shared'),
+                  onProfile: () => _onAlertInteraction(
+                      alert['id'], 'Viewed profile for'),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -18,6 +18,11 @@ class CustomIconWidget extends StatelessWidget {
     final Map<String, IconData> iconMap = {
       // A
       'abc': Icons.abc,
+      // Custom additions for dashboard navigation icons
+      'map': Icons.map,
+      'groups': Icons.groups,
+      'security': Icons.security,
+      'notifications_active': Icons.notifications_active,
       'ac_unit': Icons.ac_unit,
       'access_alarm': Icons.access_alarm,
       'access_alarms': Icons.access_alarms,

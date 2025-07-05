@@ -1,5 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../core/app_export.dart';
 import './widgets/datetime_picker_widget.dart';
@@ -20,200 +26,157 @@ class IncidentReportingScreen extends StatefulWidget {
 }
 
 class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
-  final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _locationDetailsController =
-      TextEditingController();
-
-  String selectedIncidentType = 'Shooting';
+  Position? currentLocation;
+  String selectedIncidentType = 'Robbery';
+  String incidentDescription = '';
+  List<XFile> uploadedImages = [];
   DateTime selectedDateTime = DateTime.now();
   bool isAnonymous = false;
   double emergencyPriority = 3.0;
   bool showLocationDetails = false;
   bool isSubmitting = false;
+  final TextEditingController _locationDetailsController =
+      TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
   List<String> capturedMedia = [];
 
   final List<Map<String, dynamic>> incidentTypes = [
-    {'type': 'Shooting', 'icon': 'gps_fixed', 'color': AppTheme.accentRed},
-    {
-      'type': 'Missing Person',
-      'icon': 'person_search',
-      'color': AppTheme.warningAmber
-    },
-    {'type': 'Theft', 'icon': 'security', 'color': AppTheme.infoBlue},
-    {'type': 'Assault', 'icon': 'warning', 'color': AppTheme.accentRed},
-    {
-      'type': 'Suspicious Activity',
-      'icon': 'visibility',
-      'color': AppTheme.warningAmber
-    },
-    {'type': 'Other', 'icon': 'more_horiz', 'color': AppTheme.textSecondary},
+    {'type': 'Robbery', 'icon': 'security', 'color': Colors.red},
+    {'type': 'Theft', 'icon': 'theft', 'color': Colors.orange},
+    {'type': 'Assault', 'icon': 'warning', 'color': Colors.purple},
+    {'type': 'Accident', 'icon': 'accident', 'color': Colors.blue},
+    {'type': 'Fire', 'icon': 'fire', 'color': Colors.amber},
+    {'type': 'Other', 'icon': 'more_horiz', 'color': Colors.grey},
   ];
 
-  final Map<String, dynamic> currentLocation = {
-    'address': 'Dhanmondi 32, Dhaka 1209, Bangladesh',
-    'coordinates': '23.7465° N, 90.3765° E',
-    'mapThumbnail':
-        'https://images.pexels.com/photos/2034892/pexels-photo-2034892.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'
-  };
+  @override
+  void initState() {
+    super.initState();
+    _getCurrentLocation();
+  }
 
   @override
   void dispose() {
-    _descriptionController.dispose();
     _locationDetailsController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
-  bool _isFormValid() {
-    return _descriptionController.text.trim().isNotEmpty &&
-        selectedIncidentType.isNotEmpty;
+  Future<void> _getCurrentLocation() async {
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      setState(() {
+        currentLocation = position;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error getting location: $e')),
+        );
+      }
+    }
   }
 
-  void _submitReport() async {
-    if (!_isFormValid()) return;
-
-    setState(() {
-      isSubmitting = true;
-    });
-
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (mounted) {
-      setState(() {
-        isSubmitting = false;
-      });
-
-      _showSuccessDialog();
-    }
+  bool _isFormValid() {
+    return currentLocation != null &&
+        selectedIncidentType != null &&
+        incidentDescription.isNotEmpty;
   }
 
   void _showSuccessDialog() {
     showDialog(
       context: context,
-      barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.darkTheme.colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Row(
-          children: [
-            CustomIconWidget(
-              iconName: 'check_circle',
-              color: AppTheme.successGreen,
-              size: 24,
-            ),
-            SizedBox(width: 2.w),
-            Text(
-              'Report Submitted',
-              style: AppTheme.darkTheme.textTheme.titleLarge?.copyWith(
-                color: AppTheme.textPrimary,
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Incident ID: #INC${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}',
-              style: AppTheme.dataTextStyle(isLight: false, fontSize: 14),
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              'Your report has been submitted successfully. Our team will review it within 15 minutes.',
-              style: AppTheme.darkTheme.textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
-          ],
-        ),
+        title: const Text('Success'),
+        content: const Text('Incident reported successfully!'),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).pop();
-            },
-            child: Text('Close'),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
           ),
         ],
       ),
     );
   }
 
+  Future<void> _submitIncident() async {
+    if (!_isFormValid()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill all required fields')),
+      );
+      return;
+    }
+    setState(() => isSubmitting = true);
+
+    try {
+      // Upload images
+      final storage = FirebaseStorage.instance;
+      final List<String> imageUrls = [];
+      for (final image in uploadedImages) {
+        final ref = storage.ref().child(
+            'incidents/${DateTime.now().millisecondsSinceEpoch}_${image.path.split('/').last}');
+        await ref.putFile(File(image.path));
+        final url = await ref.getDownloadURL();
+        imageUrls.add(url);
+      }
+
+      // Save report to Firestore
+      final db = FirebaseFirestore.instance;
+      await db.collection('incidents').add({
+        'location': {
+          'latitude': currentLocation?.latitude,
+          'longitude': currentLocation?.longitude,
+        },
+        'type': selectedIncidentType,
+        'description': incidentDescription,
+        'images': imageUrls,
+        'timestamp': selectedDateTime.toIso8601String(),
+        'status': 'reported',
+        'isAnonymous': isAnonymous,
+        'priority': emergencyPriority,
+        'locationDetails': _locationDetailsController.text,
+        'capturedMedia': capturedMedia,
+      });
+
+      if (mounted) {
+        _showSuccessDialog();
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error reporting incident: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => isSubmitting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.darkTheme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.darkTheme.scaffoldBackgroundColor,
-        elevation: 0,
-        leading: TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            'Cancel',
-            style: AppTheme.darkTheme.textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
-          ),
-        ),
-        leadingWidth: 20.w,
-        title: Text(
-          'Report Incident',
-          style: AppTheme.darkTheme.textTheme.titleLarge?.copyWith(
-            color: AppTheme.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          Container(
-            margin: EdgeInsets.only(right: 4.w),
-            child: ElevatedButton(
-              onPressed: _isFormValid() && !isSubmitting ? _submitReport : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _isFormValid()
-                    ? AppTheme.accentRed
-                    : AppTheme.textSecondary,
-                foregroundColor: AppTheme.textPrimary,
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: isSubmitting
-                  ? SizedBox(
-                      width: 4.w,
-                      height: 4.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(AppTheme.textPrimary),
-                      ),
-                    )
-                  : Text(
-                      'Submit',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-            ),
-          ),
-        ],
+        title: const Text('Report Incident'),
+        backgroundColor: Theme.of(context).primaryColor,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 4.w),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(height: 2.h),
-
             // Location Confirmation
             LocationConfirmationWidget(
-              locationData: currentLocation,
+              locationData: currentLocation != null
+                  ? {
+                      'latitude': currentLocation!.latitude,
+                      'longitude': currentLocation!.longitude,
+                      'address': 'Your current location'
+                    }
+                  : {},
             ),
 
-            SizedBox(height: 3.h),
+            const SizedBox(height: 24),
 
             // Incident Type Selector
             IncidentTypeSelectorWidget(
@@ -226,9 +189,21 @@ class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
               },
             ),
 
-            SizedBox(height: 3.h),
+            const SizedBox(height: 24),
 
-            // Media Capture
+            // Description Input
+            IncidentDescriptionWidget(
+              controller: _descriptionController,
+              onChanged: (val) {
+                setState(() {
+                  incidentDescription = val;
+                });
+              },
+            ),
+
+            const SizedBox(height: 24),
+
+            // Image Upload
             MediaCaptureWidget(
               capturedMedia: capturedMedia,
               onMediaCaptured: (mediaPath) {
@@ -243,19 +218,9 @@ class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
               },
             ),
 
-            SizedBox(height: 3.h),
+            const SizedBox(height: 24),
 
-            // Incident Description
-            IncidentDescriptionWidget(
-              controller: _descriptionController,
-              onChanged: (value) {
-                setState(() {});
-              },
-            ),
-
-            SizedBox(height: 3.h),
-
-            // Date Time Picker
+            // Date & Time Picker
             DateTimePickerWidget(
               selectedDateTime: selectedDateTime,
               onDateTimeChanged: (dateTime) {
@@ -265,7 +230,7 @@ class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
               },
             ),
 
-            SizedBox(height: 3.h),
+            const SizedBox(height: 24),
 
             // Privacy Settings
             PrivacySettingsWidget(
@@ -277,7 +242,7 @@ class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
               },
             ),
 
-            SizedBox(height: 3.h),
+            const SizedBox(height: 24),
 
             // Emergency Priority
             EmergencyPriorityWidget(
@@ -289,7 +254,7 @@ class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
               },
             ),
 
-            SizedBox(height: 3.h),
+            const SizedBox(height: 24),
 
             // Location Details
             LocationDetailsWidget(
@@ -302,7 +267,28 @@ class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
               },
             ),
 
-            SizedBox(height: 4.h),
+            const SizedBox(height: 32),
+
+            ElevatedButton(
+              onPressed: isSubmitting ? null : _submitIncident,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: isSubmitting
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text(
+                      'Submit Report',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
           ],
         ),
       ),

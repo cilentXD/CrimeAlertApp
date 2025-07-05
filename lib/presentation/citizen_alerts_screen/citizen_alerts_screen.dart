@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../core/app_export.dart';
 import './widgets/alert_filter_widget.dart';
@@ -210,60 +209,55 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
     final filteredAlerts = _getFilteredAlerts();
     final unreadCount = _alerts.where((alert) => !alert['isRead']).length;
 
-    return Scaffold(
-      backgroundColor: AppTheme.darkTheme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            AlertsHeaderWidget(
-              unreadCount: unreadCount,
-              onMarkAllRead: _markAllAsRead,
-              showOnlyUnread: _showOnlyUnread,
-              onToggleUnread: _toggleUnreadFilter,
-            ),
-
-            // Filter
-            AlertFilterWidget(
-              options: _filterOptions,
-              selectedFilter: _selectedFilter,
-              onFilterChanged: _onFilterChanged,
-            ),
-
-            // Alerts List
-            Expanded(
-              child: filteredAlerts.isEmpty
-                  ? _buildEmptyState()
-                  : RefreshIndicator(
-                      onRefresh: _refreshAlerts,
-                      color: AppTheme.darkTheme.colorScheme.primary,
-                      backgroundColor: AppTheme.darkTheme.colorScheme.surface,
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 4.w, vertical: 2.h),
-                        itemCount: filteredAlerts.length,
-                        itemBuilder: (context, index) {
-                          final alert = filteredAlerts[index];
-                          return AlertItemWidget(
-                            alert: alert,
-                            onAction: (action) =>
-                                _onAlertAction(alert['id'], action),
-                            onTap: () {
-                              // Mark as read and show details
-                              setState(() {
-                                alert['isRead'] = true;
-                              });
-                              _showAlertDetails(alert);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-            ),
-          ],
+    return Column(
+      children: [
+        // Header
+        AlertsHeaderWidget(
+          unreadCount: unreadCount,
+          onMarkAllRead: _markAllAsRead,
+          showOnlyUnread: _showOnlyUnread,
+          onToggleUnread: _toggleUnreadFilter,
         ),
-      ),
+
+        // Filter
+        AlertFilterWidget(
+          options: _filterOptions,
+          selectedFilter: _selectedFilter,
+          onFilterChanged: _onFilterChanged,
+        ),
+
+        // Alerts List
+        Expanded(
+          child: filteredAlerts.isEmpty
+              ? _buildEmptyState()
+              : RefreshIndicator(
+                  onRefresh: _refreshAlerts,
+                  color: AppTheme.darkTheme.colorScheme.primary,
+                  backgroundColor: AppTheme.darkTheme.colorScheme.surface,
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
+                    itemCount: filteredAlerts.length,
+                    itemBuilder: (context, index) {
+                      final alert = filteredAlerts[index];
+                      return AlertItemWidget(
+                        alert: alert,
+                        onAction: (action) =>
+                            _onAlertAction(alert['id'], action),
+                        onTap: () {
+                          // Mark as read and show details
+                          setState(() {
+                            alert['isRead'] = true;
+                          });
+                          _showAlertDetails(alert);
+                        },
+                      );
+                    },
+                  ),
+                ),
+        ),
+      ],
     );
   }
 

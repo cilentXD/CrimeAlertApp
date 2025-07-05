@@ -1,3 +1,4 @@
+export 'package:flutter/material.dart';
 export 'package:connectivity_plus/connectivity_plus.dart';
 
 export '../widgets/custom_icon_widget.dart';

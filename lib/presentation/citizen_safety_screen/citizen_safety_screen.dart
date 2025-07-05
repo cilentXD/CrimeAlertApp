@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../core/app_export.dart';
-import '../../theme/app_theme.dart';
 import './widgets/emergency_contacts_widget.dart';
 import './widgets/safety_header_widget.dart';
 import './widgets/safety_tip_widget.dart';
@@ -115,72 +113,67 @@ class _CitizenSafetyScreenState extends State<CitizenSafetyScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.darkTheme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            SafetyHeaderWidget(),
+    return Column(
+      children: [
+        // Header
+        SafetyHeaderWidget(),
 
-            // Tab Bar
-            Container(
-              decoration: BoxDecoration(
-                color: AppTheme.darkTheme.colorScheme.surface,
-                border: Border(
-                  bottom: BorderSide(
-                    color: AppTheme.darkTheme.dividerColor,
-                    width: 0.5,
-                  ),
-                ),
-              ),
-              child: TabBar(
-                controller: _tabController,
-                tabs: [
-                  Tab(text: 'Safety Tips'),
-                  Tab(text: 'Emergency'),
-                  Tab(text: 'Tools'),
-                ],
-                labelColor: AppTheme.darkTheme.colorScheme.primary,
-                unselectedLabelColor:
-                    AppTheme.darkTheme.colorScheme.onSurfaceVariant,
-                indicatorColor: AppTheme.darkTheme.colorScheme.primary,
+        // Tab Bar
+        Container(
+          decoration: BoxDecoration(
+            color: AppTheme.darkTheme.colorScheme.surface,
+            border: Border(
+              bottom: BorderSide(
+                color: AppTheme.darkTheme.dividerColor,
+                width: 0.5,
               ),
             ),
-
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  // Safety Tips Tab
-                  ListView.builder(
-                    padding: EdgeInsets.all(4.w),
-                    itemCount: _safetyTips.length,
-                    itemBuilder: (context, index) {
-                      final tip = _safetyTips[index];
-                      return SafetyTipWidget(
-                        tip: tip,
-                        onTap: () {
-                          _showTipDetails(tip);
-                        },
-                      );
-                    },
-                  ),
-
-                  // Emergency Contacts Tab
-                  EmergencyContactsWidget(
-                    contacts: _emergencyContacts,
-                  ),
-
-                  // Safety Tools Tab
-                  SafetyToolsWidget(),
-                ],
-              ),
-            ),
-          ],
+          ),
+          child: TabBar(
+            controller: _tabController,
+            tabs: const [
+              Tab(text: 'Safety Tips'),
+              Tab(text: 'Emergency'),
+              Tab(text: 'Tools'),
+            ],
+            labelColor: AppTheme.darkTheme.colorScheme.primary,
+            unselectedLabelColor:
+                AppTheme.darkTheme.colorScheme.onSurfaceVariant,
+            indicatorColor: AppTheme.darkTheme.colorScheme.primary,
+          ),
         ),
-      ),
+
+        // Tab Views
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              // Safety Tips Tab
+              ListView.builder(
+                padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 4.w),
+                itemCount: _safetyTips.length,
+                itemBuilder: (context, index) {
+                  final tip = _safetyTips[index];
+                  return SafetyTipWidget(
+                    tip: tip,
+                    onTap: () {
+                      _showTipDetails(tip);
+                    },
+                  );
+                },
+              ),
+
+              // Emergency Contacts Tab
+              EmergencyContactsWidget(
+                contacts: _emergencyContacts,
+              ),
+
+              // Safety Tools Tab
+              SafetyToolsWidget(),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
