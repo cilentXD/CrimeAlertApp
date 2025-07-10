@@ -4,7 +4,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'dart:ui';
 import 'package:flutter/services.dart';
 import '../../core/app_export.dart';
-import 'package:flutter/material.dart';
 
 /// Login / Sign-Up screen with email-password as well as
 /// Google and Facebook OAuth options.

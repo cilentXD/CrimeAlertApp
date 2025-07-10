@@ -81,7 +81,6 @@ class _IncidentReportingScreenState extends State<IncidentReportingScreen> {
 
   bool _isFormValid() {
     return currentLocation != null &&
-        selectedIncidentType != null &&
         incidentDescription.isNotEmpty;
   }
 
