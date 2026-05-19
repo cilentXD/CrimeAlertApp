@@ -142,7 +142,7 @@ class EmergencyContactsWidget extends StatelessWidget {
         leading: Container(
           padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
-            color: contact['color'].withOpacity(0.1),
+            color: (contact['color'] as Color).withAlpha(26),
             shape: BoxShape.circle,
           ),
           child: CustomIconWidget(

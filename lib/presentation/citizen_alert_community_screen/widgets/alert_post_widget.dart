@@ -27,7 +27,7 @@ class AlertPostWidget extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.75),
+        color: Colors.black.withAlpha(191),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: _getPriorityColor(alert['priority']).withValues(alpha: 0.3),

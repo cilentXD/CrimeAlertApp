@@ -394,7 +394,7 @@ class _LoginSignUpPageState extends State<LoginSignUpPage> {
                                                 'OR',
                                                 style: TextStyle(
                                                   color: Colors.white
-                                                      .withOpacity(0.7),
+                                                      .withAlpha(179),
                                                   fontSize: 12.sp,
                                                   fontWeight: FontWeight.w500,
                                                   letterSpacing: 1.0,

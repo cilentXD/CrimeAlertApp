@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
@@ -192,13 +193,13 @@ class _Ultra911EmergencyScreenState extends State<Ultra911EmergencyScreen>
     for (var contact
         in _emergencyContacts.where((c) => c["isPrimary"] == true)) {
       // Send emergency notification
-      print("Notifying ${contact["name"]} at ${contact["phone"]}");
+      debugPrint("Notifying ${contact["name"]} at ${contact["phone"]}");
     }
   }
 
   void _shareLocationWithAuthorities() {
     // Simulate sharing location with authorities
-    print("Sharing location: $_currentLocation with emergency services");
+    debugPrint("Sharing location: $_currentLocation with emergency services");
   }
 
   void _showEmergencyDialog() {
@@ -376,7 +377,7 @@ class _Ultra911EmergencyScreenState extends State<Ultra911EmergencyScreen>
                 contacts: _emergencyContacts,
                 onContactTap: (contact) {
                   // Handle emergency contact call
-                  print("Calling ${contact["name"]} at ${contact["phone"]}");
+                  debugPrint("Calling ${contact["name"]} at ${contact["phone"]}");
                 },
               ),
 
@@ -385,7 +386,7 @@ class _Ultra911EmergencyScreenState extends State<Ultra911EmergencyScreen>
               // Incident Type Buttons
               IncidentTypeButtonsWidget(
                 onIncidentSelected: (type) {
-                  print("Selected incident type: $type");
+                  debugPrint("Selected incident type: $type");
                   _startEmergencyCall();
                 },
               ),
@@ -405,7 +406,7 @@ class _Ultra911EmergencyScreenState extends State<Ultra911EmergencyScreen>
                 child: OutlinedButton.icon(
                   onPressed: () {
                     // Navigate to emergency chat
-                    print("Opening emergency chat");
+                    debugPrint("Opening emergency chat");
                   },
                   icon: CustomIconWidget(
                     iconName: 'chat',

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class NetworkImageWidget extends StatelessWidget {
@@ -48,7 +49,7 @@ class NetworkImageWidget extends StatelessWidget {
       },
       // Image load না হলে error widget দেখাবে
       errorBuilder: (context, error, stackTrace) {
-        print('Image loading error: $error');
+        debugPrint('Image loading error: $error');
         return _buildErrorWidget();
       },
     );

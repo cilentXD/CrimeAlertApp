@@ -19,7 +19,7 @@ class SafetyTipWidget extends StatelessWidget {
       child: Container(
         margin: EdgeInsets.only(bottom: 2.h),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.75),
+          color: Colors.black.withAlpha(191),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: AppTheme.darkTheme.dividerColor,

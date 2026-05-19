@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -11,6 +12,12 @@ class AuthService {
   /// The singleton instance of [FirebaseAuth].
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
+
+  /// Stores the verification ID received during phone auth for OTP verification.
+  String? _verificationId;
+
+  /// Getter so the UI can check whether a verification ID is available.
+  String? get verificationId => _verificationId;
 
   /// A stream that emits the current [User] whenever the authentication
   /// state changes (e.g. login, logout).
@@ -28,9 +35,9 @@ class AuthService {
         password: password,
       );
       return credential.user;
-    } catch (e) {
-      print('Error signing in: $e');
-      return null;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Error signing in: ${e.message}');
+      rethrow;
     }
   }
 
@@ -42,9 +49,9 @@ class AuthService {
         password: password,
       );
       return credential.user;
-    } catch (e) {
-      print('Error signing up: $e');
-      return null;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Error signing up: ${e.message}');
+      rethrow;
     }
   }
 
@@ -53,24 +60,20 @@ class AuthService {
   /// If the user closes the Google Sign-In flow the method returns `null`.
   Future<User?> signInWithGoogle() async {
     try {
-      // Trigger the authentication flow.
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) return null; // User cancelled.
+      if (googleUser == null) return null;
 
-      // Obtain the auth details from the request.
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
 
-      // Create a new credential.
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      // Once signed in, return the User.
       final UserCredential userCredential = await _firebaseAuth.signInWithCredential(credential);
       return userCredential.user;
     } catch (e) {
-      print('Error signing in with Google: $e');
+      debugPrint('Error signing in with Google: $e');
       return null;
     }
   }
@@ -78,22 +81,23 @@ class AuthService {
   /// Signs in using Facebook OAuth.
   Future<User?> signInWithFacebook() async {
     try {
-      // Trigger the sign-in flow.
       final LoginResult loginResult = await FacebookAuth.instance.login();
-      
-      // Create a credential from the access token.
+
       final OAuthCredential facebookAuthCredential = FacebookAuthProvider.credential(loginResult.accessToken!.token);
 
-      // Once signed in, return the User.
       final UserCredential userCredential = await _firebaseAuth.signInWithCredential(facebookAuthCredential);
       return userCredential.user;
     } catch (e) {
-      print('Error signing in with Facebook: $e');
+      debugPrint('Error signing in with Facebook: $e');
       return null;
     }
   }
 
-  /// Signs in using phone number.
+  /// Initiates phone number verification.
+  ///
+  /// On Android, auto-verification may complete the sign-in automatically
+  /// via [verificationCompleted]. Otherwise, an OTP will be sent and
+  /// [codeSent] stores the [_verificationId] for later use with [verifyOtp].
   Future<void> signInWithPhone({required String phoneNumber}) async {
     try {
       await _firebaseAuth.verifyPhoneNumber(
@@ -101,25 +105,46 @@ class AuthService {
         verificationCompleted: (PhoneAuthCredential credential) async {
           await _firebaseAuth.signInWithCredential(credential);
         },
-        verificationFailed: (e) {
-          print('Phone verification failed: $e');
+        verificationFailed: (FirebaseAuthException e) {
+          debugPrint('Phone verification failed: ${e.message}');
         },
         codeSent: (String verificationId, int? resendToken) {
-          // Store the verification ID for later use
-          // This will be used to verify the OTP
+          _verificationId = verificationId;
         },
         codeAutoRetrievalTimeout: (String verificationId) {
-          // Auto-resolution timed out...
+          _verificationId = verificationId;
         },
       );
     } catch (e) {
-      print('Error signing in with phone: $e');
+      debugPrint('Error signing in with phone: $e');
+      rethrow;
+    }
+  }
+
+  /// Verifies the OTP sent to the user's phone.
+  ///
+  /// Must be called after [signInWithPhone] has stored a verification ID.
+  Future<User?> verifyOtp({required String otp}) async {
+    if (_verificationId == null) {
+      debugPrint('No verification ID available. Call signInWithPhone first.');
+      return null;
+    }
+    try {
+      final PhoneAuthCredential credential = PhoneAuthProvider.credential(
+        verificationId: _verificationId!,
+        smsCode: otp,
+      );
+      final UserCredential userCredential = await _firebaseAuth.signInWithCredential(credential);
+      _verificationId = null;
+      return userCredential.user;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Error verifying OTP: ${e.message}');
+      rethrow;
     }
   }
 
   /// Signs the current user out from all providers.
   Future<void> signOut() async {
-    // Sign out from FirebaseAuth. This also disconnects the provider sessions.
     await Future.wait([
       _firebaseAuth.signOut(),
       _googleSignIn.signOut(),

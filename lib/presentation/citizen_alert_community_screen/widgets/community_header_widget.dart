@@ -18,7 +18,7 @@ class CommunityHeaderWidget extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-          color: Colors.black.withOpacity(0.3),
+          color: Colors.black.withAlpha(77),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

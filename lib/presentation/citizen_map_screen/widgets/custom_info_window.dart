@@ -19,11 +19,11 @@ class CustomInfoWindow extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.w),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceDark.withOpacity(0.9),
+          color: AppTheme.surfaceDark.withAlpha(230),
           borderRadius: BorderRadius.circular(2.w),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withAlpha(51),
               blurRadius: 5,
               offset: const Offset(0, 2),
             ),

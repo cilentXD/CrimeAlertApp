@@ -29,10 +29,10 @@ class SocialPostWidget extends StatelessWidget {
     return Container(
       margin: margin ?? EdgeInsets.symmetric(vertical: 0.4.h, horizontal: 2.w),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.75),
+        color: Colors.black.withAlpha(191),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppTheme.primary.withOpacity(0.3),
+          color: AppTheme.primary.withAlpha(77),
           width: 1,
         ),
       ),
@@ -150,7 +150,7 @@ class SocialPostWidget extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.all(2.w),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withAlpha(153),
                     shape: BoxShape.circle,
                   ),
                   child: CustomIconWidget(
@@ -168,7 +168,7 @@ class SocialPostWidget extends StatelessWidget {
                   padding:
                       EdgeInsets.symmetric(horizontal: 1.5.w, vertical: 0.3.h),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.7),
+                    color: Colors.black.withAlpha(179),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -186,7 +186,7 @@ class SocialPostWidget extends StatelessWidget {
               child: Container(
                 padding: EdgeInsets.all(1.w),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.7),
+                  color: Colors.black.withAlpha(179),
                   shape: BoxShape.circle,
                 ),
                 child: CustomIconWidget(

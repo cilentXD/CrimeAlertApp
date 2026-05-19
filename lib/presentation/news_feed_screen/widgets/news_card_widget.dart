@@ -97,7 +97,7 @@ class NewsCardWidget extends StatelessWidget {
                 : null,
             boxShadow: [
               BoxShadow(
-                color: AppTheme.darkTheme.colorScheme.shadow.withOpacity(0.5),
+                color: AppTheme.darkTheme.colorScheme.shadow.withAlpha(128),
                 blurRadius: 4,
                 offset: Offset(0, 2),
               ),

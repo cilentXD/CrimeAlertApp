@@ -90,10 +90,10 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
           child: Container(
             decoration: BoxDecoration(
               color: Colors.black
-                  .withOpacity(0.5), // Reduced opacity for better transparency
+                  .withAlpha(128), // Reduced opacity for better transparency
               border: Border(
                 top: BorderSide(
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withAlpha(26),
                   width: 1,
                 ),
               ),
@@ -130,7 +130,7 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
                                     boxShadow: [
                                       BoxShadow(
                                         color:
-                                            AppTheme.primary.withOpacity(0.3),
+                                            AppTheme.primary.withAlpha(77),
                                         spreadRadius: 1,
                                         blurRadius: 5,
                                         offset: const Offset(0, 2),
