@@ -22,7 +22,7 @@ class AlertItemWidget extends StatelessWidget {
         margin: EdgeInsets.only(bottom: 2.h),
         padding: EdgeInsets.all(4.w),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.75),
+          color: Colors.black.withAlpha(191),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: !alert['isRead']

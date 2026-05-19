@@ -147,7 +147,7 @@ class _MapWidgetState extends State<MapWidget> {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting current location: $e');
+        debugPrint('Error getting current location: $e');
       }
     }
   }
@@ -188,7 +188,7 @@ class _MapWidgetState extends State<MapWidget> {
       );
     } catch (e) {
       if (kDebugMode) {
-        print(
+        debugPrint(
             'Error loading marker icon for type "$type" from path "$iconPath": $e');
       }
       return BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
@@ -265,7 +265,7 @@ class _MapWidgetState extends State<MapWidget> {
   Future<void> _getDirections(LatLng destination) async {
     if (_currentPosition == null || AppConstants.googleApiKey.isEmpty) {
       if (kDebugMode) {
-        print('Cannot get directions: Current position or API key is missing.');
+        debugPrint('Cannot get directions: Current position or API key is missing.');
       }
       return;
     }
@@ -281,13 +281,13 @@ class _MapWidgetState extends State<MapWidget> {
       ),
     );
 
-    // --- ডিবাগিং কোড শুরু ---
-    print('Directions API Status: ${result.status}');
-    if (result.errorMessage != null && result.errorMessage!.isNotEmpty) {
-      print('Directions API Error: ${result.errorMessage}');
+    if (kDebugMode) {
+      debugPrint('Directions API Status: ${result.status}');
+      if (result.errorMessage != null && result.errorMessage!.isNotEmpty) {
+        debugPrint('Directions API Error: ${result.errorMessage}');
+      }
+      debugPrint('Number of points: ${result.points.length}');
     }
-    print('Number of points: ${result.points.length}');
-    // --- ডিবাগিং কোড শেষ ---
 
     if (result.points.isNotEmpty) {
       List<LatLng> polylineCoordinates = [];
@@ -309,7 +309,7 @@ class _MapWidgetState extends State<MapWidget> {
       }
     } else {
       if (kDebugMode) {
-        print('Directions API Error: ${result.errorMessage}');
+        debugPrint('Directions API Error: ${result.errorMessage}');
       }
     }
   }

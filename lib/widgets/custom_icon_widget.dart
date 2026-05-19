@@ -2190,10 +2190,10 @@ class CustomIconWidget extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.9), // অর্ধ-পারদর্শী কালো পটভূমি
+          color: Colors.black.withAlpha(230), // অর্ধ-পারদর্শী কালো পটভূমি
           shape: BoxShape.circle,
           border: Border.all(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withAlpha(51),
             width: 1,
           ),
           boxShadow: [

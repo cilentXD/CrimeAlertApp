@@ -296,7 +296,7 @@ class _MedicalInfoCardWidgetState extends State<MedicalInfoCardWidget> {
         TextButton(
           onPressed: () {
             // Navigate to medical info edit screen
-            print("Edit medical information");
+            debugPrint("Edit medical information");
           },
           child: Text(
             "Edit",

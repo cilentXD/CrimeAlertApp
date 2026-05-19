@@ -10,7 +10,6 @@ import '../presentation/auth/login_signup_page.dart';
 import '../presentation/ultra_911_emergency_screen/ultra_911_emergency_screen.dart';
 
 class AppRoutes {
-  // TODO: Add your routes here
   static const String initial = '/';
   static const String login = '/login';
   static const String onboardingFlow = '/onboarding-flow';
@@ -33,6 +32,5 @@ class AppRoutes {
     incidentReportingScreen: (context) => const IncidentReportingScreen(),
     newsFeedScreen: (context) => const NewsFeedScreen(),
     citizenDashboard: (context) => const CitizenDashboardScreen(),
-    // TODO: Add your other routes here
   };
 }

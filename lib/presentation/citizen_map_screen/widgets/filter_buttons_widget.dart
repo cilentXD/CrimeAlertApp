@@ -62,12 +62,12 @@ class FilterButtonsWidget extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.w),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? color.withOpacity(0.3)
-                        : Colors.black.withOpacity(0.2),
+                        ? color.withAlpha(77)
+                        : Colors.black.withAlpha(51),
                     border: Border.all(
                       color: isActive
-                          ? color.withOpacity(0.8)
-                          : Colors.white.withOpacity(0.2),
+                          ? color.withAlpha(204)
+                          : Colors.white.withAlpha(51),
                       width: 1.5,
                     ),
                     borderRadius: BorderRadius.circular(50),
@@ -77,7 +77,7 @@ class FilterButtonsWidget extends StatelessWidget {
                     children: [
                       Icon(
                         filter['icon'] as IconData,
-                        color: isActive ? color : Colors.white.withOpacity(0.8),
+                        color: isActive ? color : Colors.white.withAlpha(204),
                         size: 4.w,
                       ),
                       SizedBox(width: 2.w),
@@ -86,7 +86,7 @@ class FilterButtonsWidget extends StatelessWidget {
                         style: TextStyle(
                           color: isActive
                               ? Colors.white
-                              : Colors.white.withOpacity(0.8),
+                              : Colors.white.withAlpha(204),
                           fontSize: 11.sp,
                           fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                         ),

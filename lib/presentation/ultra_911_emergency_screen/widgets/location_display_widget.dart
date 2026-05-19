@@ -116,7 +116,7 @@ class LocationDisplayWidget extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () {
                     // Refresh location
-                    print("Refreshing location...");
+                    debugPrint("Refreshing location...");
                   },
                   icon: CustomIconWidget(
                     iconName: 'refresh',
